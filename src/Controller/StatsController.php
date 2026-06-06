@@ -12,7 +12,12 @@ use Twig\Environment;
 
 class StatsController extends AbstractController
 {
-    private const TEMPLATE        = 'stats.html.twig';
+    private const string TEMPLATE = 'stats.html.twig';
+
+    protected function getTemplate(): string
+    {
+        return self::TEMPLATE;
+    }
     private const TPL_URL         = 'url';
     private const TPL_CLICKS      = 'clicks';
     private const TPL_SHORT_URL   = 'shortUrl';
@@ -32,7 +37,7 @@ class StatsController extends AbstractController
             return new Response(self::MSG_NOT_FOUND, Response::HTTP_NOT_FOUND);
         }
 
-        return new Response($this->twig->render(self::TEMPLATE, [
+        return new Response($this->twig->render($this->getTemplate(), [
             self::TPL_URL       => $stats['url'],
             self::TPL_CLICKS    => $stats['clicks'],
             self::TPL_SHORT_URL => $this->urlGenerator->forCode($params[self::ROUTE_PARAM_CODE]),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-abstract class AbstractController
+abstract class AbstractController implements ControllerInterface
 {
-    protected const ROUTE_PARAM_CODE = 'code';
+    abstract protected function getTemplate(): string;
 }

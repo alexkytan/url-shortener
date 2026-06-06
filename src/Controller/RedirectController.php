@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class RedirectController extends AbstractController
+class RedirectController implements ControllerInterface
 {
     private const HEADER_USER_AGENT       = 'User-Agent';
     private const MSG_NOT_FOUND_OR_EXPIRED = 'Link not found or expired.';

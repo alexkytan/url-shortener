@@ -14,7 +14,12 @@ use Twig\Environment;
 
 class HomeController extends AbstractController
 {
-    private const TEMPLATE     = 'home.html.twig';
+    private const string TEMPLATE = 'home.html.twig';
+
+    protected function getTemplate(): string
+    {
+        return self::TEMPLATE;
+    }
     private const FIELD_URL    = 'url';
     private const FIELD_TTL    = 'ttl';
     private const TPL_ERRORS        = 'errors';
@@ -35,7 +40,7 @@ class HomeController extends AbstractController
 
     public function index(Request $request, array $params): Response
     {
-        return new Response($this->twig->render(self::TEMPLATE));
+        return new Response($this->twig->render($this->getTemplate()));
     }
 
     public function shorten(Request $request, array $params): Response
@@ -46,7 +51,7 @@ class HomeController extends AbstractController
         $errors = $this->validate($url, $ttl);
         if ($errors !== []) {
             return new Response(
-                $this->twig->render(self::TEMPLATE, [
+                $this->twig->render($this->getTemplate(), [
                     self::TPL_ERRORS        => $errors,
                     self::TPL_SUBMITTED_URL => $url,
                 ]),
@@ -57,7 +62,7 @@ class HomeController extends AbstractController
         $result                      = $this->shortener->shorten($url, $ttl);
         $result[self::TPL_SHORT_URL] = $this->urlGenerator->forCode($result['short_code']);
 
-        return new Response($this->twig->render(self::TEMPLATE, [self::TPL_RESULT => $result]));
+        return new Response($this->twig->render($this->getTemplate(), [self::TPL_RESULT => $result]));
     }
 
     private function validate(string $url, string $ttl): array
