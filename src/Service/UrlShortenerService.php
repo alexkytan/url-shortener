@@ -28,14 +28,13 @@ class UrlShortenerService
             ? max(1, (int) (new DateTimeImmutable())->diff($expiresAt)->days * 86400)
             : 0;
 
-        $this->cache->set($shortCode, $originalUrl, $cacheTtl);
+        $this->cache->set($shortCode, ['id' => $id, 'original_url' => $originalUrl], $cacheTtl);
 
         return [
             'id'           => $id,
             'short_code'   => $shortCode,
             'original_url' => $originalUrl,
             'expires_at'   => $expiresAt?->format('Y-m-d H:i:s'),
-            'short_url'    => rtrim($_ENV['APP_BASE_URL'], '/') . '/' . $shortCode,
         ];
     }
 
@@ -43,12 +42,7 @@ class UrlShortenerService
     {
         $cached = $this->cache->get($shortCode);
         if ($cached !== null) {
-            $row = $this->repository->findByCode($shortCode);
-            if ($row === null) {
-                return null;
-            }
-
-            return array_merge($row, ['_from_cache' => true]);
+            return array_merge($cached, ['short_code' => $shortCode]);
         }
 
         $row = $this->repository->findByCode($shortCode);
@@ -60,7 +54,7 @@ class UrlShortenerService
             return null;
         }
 
-        $this->cache->set($shortCode, $row['original_url'], 3600);
+        $this->cache->set($shortCode, ['id' => (int) $row['id'], 'original_url' => $row['original_url']], 3600);
 
         return $row;
     }
