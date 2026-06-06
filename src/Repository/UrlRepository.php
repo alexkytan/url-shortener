@@ -35,16 +35,24 @@ class UrlRepository
 
     public function incrementClickCount(int $urlId, string $ipAddress, string $userAgent): void
     {
-        $this->pdo->prepare('UPDATE urls SET click_count = click_count + 1 WHERE id = :id')
-            ->execute(['id' => $urlId]);
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare('UPDATE urls SET click_count = click_count + 1 WHERE id = :id')
+                ->execute(['id' => $urlId]);
 
-        $this->pdo->prepare(
-            'INSERT INTO url_clicks (url_id, ip_address, user_agent) VALUES (:url_id, :ip, :ua)'
-        )->execute([
-            'url_id' => $urlId,
-            'ip'     => $ipAddress,
-            'ua'     => mb_substr($userAgent, 0, 512),
-        ]);
+            $this->pdo->prepare(
+                'INSERT INTO url_clicks (url_id, ip_address, user_agent) VALUES (:url_id, :ip, :ua)'
+            )->execute([
+                'url_id' => $urlId,
+                'ip'     => $ipAddress,
+                'ua'     => mb_substr($userAgent, 0, 512),
+            ]);
+
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
     }
 
     public function getClickHistory(int $urlId, int $limit = 20): array
