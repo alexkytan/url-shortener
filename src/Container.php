@@ -15,7 +15,7 @@ use Redis;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
-class Container
+class Container implements ContainerInterface
 {
     private array $instances = [];
 
