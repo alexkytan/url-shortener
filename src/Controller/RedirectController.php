@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectController
 {
     private const string ROUTE_PARAM_CODE      = 'code';
+
     private const string HEADER_USER_AGENT     = 'User-Agent';
+
     private const string MSG_NOT_FOUND_OR_EXPIRED = 'Link not found or expired.';
 
     public function __construct(private readonly UrlShortenerService $shortener)

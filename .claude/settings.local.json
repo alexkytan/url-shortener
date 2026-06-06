@@ -16,7 +16,10 @@
       "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --screenshot=/tmp/url-shortener-validation.png --window-size=1280,900 http://localhost:8080/)",
       "Bash(python3 -c ' *)",
       "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --screenshot=/tmp/url-shortener-validation.png --window-size=1280,900 http://localhost:9999/validation_response.html)",
-      "Bash(echo \"GET /shorten \\(should be 405\\): $\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/shorten\\)\")"
+      "Bash(echo \"GET /shorten \\(should be 405\\): $\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/shorten\\)\")",
+      "Bash(chmod +x *)",
+      "Bash(git config *)",
+      "Bash(bash *)"
     ]
   }
 }

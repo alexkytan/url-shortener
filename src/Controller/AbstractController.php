@@ -7,6 +7,7 @@ namespace App\Controller;
 abstract class AbstractController
 {
     protected const string ROUTE_PARAM_CODE = 'code';
+
     protected function getTemplate(): string
     {
         $template = static::TEMPLATE;

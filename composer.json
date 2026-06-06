@@ -35,6 +35,9 @@
         "cs-check": "php-cs-fixer check --diff",
         "cs-fix": "php-cs-fixer fix",
         "test": "phpunit",
-        "qa": ["@analyse", "@cs-check", "@test"]
+        "qa": ["@analyse", "@cs-check", "@test"],
+        "post-install-cmd": "@setup-hooks",
+        "post-update-cmd": "@setup-hooks",
+        "setup-hooks": "git config core.hooksPath .githooks"
     }
 }
