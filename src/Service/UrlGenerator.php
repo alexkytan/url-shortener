@@ -6,7 +6,9 @@ namespace App\Service;
 
 class UrlGenerator
 {
-    public function __construct(private readonly string $baseUrl) {}
+    public function __construct(private readonly string $baseUrl)
+    {
+    }
 
     public function forCode(string $shortCode): string
     {

@@ -8,6 +8,9 @@ abstract class AbstractController implements ControllerInterface
 {
     protected function getTemplate(): string
     {
-        return static::TEMPLATE;
+        $template = static::TEMPLATE;
+        assert(is_string($template));
+
+        return $template;
     }
 }

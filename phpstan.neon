@@ -1,0 +1,12 @@
+parameters:
+    level: 10
+    paths:
+        - src
+        - bin
+    ignoreErrors:
+        # static::TEMPLATE resolves at runtime via late static binding — safe by design
+        - '#Access to undefined constant static\(App\\Controller\\AbstractController\)::TEMPLATE#'
+
+        # Container uses a match() registry — generics can't be verified per-entry by PHPStan
+        - path: src/Container.php
+          message: '#Method App\\Container::(make|build)\(\) should return T of object#'

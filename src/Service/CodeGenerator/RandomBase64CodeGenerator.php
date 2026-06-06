@@ -6,8 +6,9 @@ namespace App\Service\CodeGenerator;
 
 class RandomBase64CodeGenerator implements CodeGeneratorInterface
 {
-    private const CODE_LENGTH        = 7;
-    private const RANDOM_BYTES_LENGTH = 9;
+    private const int CODE_LENGTH         = 7;
+
+    private const int RANDOM_BYTES_LENGTH = 9;
 
     public function generate(): string
     {

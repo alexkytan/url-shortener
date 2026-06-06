@@ -5,20 +5,36 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 $dotenv = dirname(__DIR__) . '/.env';
+
 if (file_exists($dotenv)) {
-    foreach (parse_ini_file($dotenv) as $key => $value) {
-        $_ENV[$key] = $value;
+    $parsed = parse_ini_file($dotenv);
+
+    if ($parsed !== false) {
+        foreach ($parsed as $key => $value) {
+            $_ENV[$key] = $value;
+        }
     }
 }
 
+/** @param non-empty-string $key */
+$env = static function (string $key): string {
+    $value = $_ENV[$key] ?? null;
+
+    if (!is_string($value)) {
+        throw new \RuntimeException("Environment variable '{$key}' is missing or not a string.");
+    }
+
+    return $value;
+};
+
 $dsn = sprintf(
     'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-    $_ENV['MYSQL_HOST'],
-    $_ENV['MYSQL_PORT'],
-    $_ENV['MYSQL_DATABASE'],
+    $env('MYSQL_HOST'),
+    $env('MYSQL_PORT'),
+    $env('MYSQL_DATABASE'),
 );
 
-$pdo = new PDO($dsn, $_ENV['MYSQL_USER'], $_ENV['MYSQL_PASSWORD'], [
+$pdo = new PDO($dsn, $env('MYSQL_USER'), $env('MYSQL_PASSWORD'), [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 ]);
 
