@@ -63,6 +63,27 @@ docker compose logs -f php
 docker compose exec php composer require some/package
 ```
 
+## Cleaning up expired URLs
+
+Expired links return 404 automatically, but their rows stay in MySQL until explicitly removed.
+Run `bin/cleanup-expired.php` via whatever scheduler your environment provides:
+
+```bash
+# Local / Docker
+docker compose exec php php bin/cleanup-expired.php
+
+# Kubernetes CronJob (runs nightly at 02:00)
+# schedule: "0 2 * * *"
+# command: ["php", "bin/cleanup-expired.php"]
+
+# AWS ECS Scheduled Task — wire the same command via EventBridge
+
+# Plain VM — add to crontab:
+# 0 2 * * * docker compose -f /srv/url-shortener/docker-compose.yml exec -T php php bin/cleanup-expired.php
+```
+
+The script prints a timestamped summary and exits with code `0` on success.
+
 ## Features
 
 - **Shorten any URL** — generates a 7-character alphanumeric code
