@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}URL Shortener — Shorten a link{% endblock %}
+
+{% block content %}
+<div class="card p-4 mb-4">
+    <h4 class="mb-3">Shorten a URL</h4>
+
+    {% if errors is defined and errors %}
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if result is defined %}
+        <div class="alert alert-success">
+            <strong>Done!</strong> Your short link is ready:
+            <div class="mt-2">
+                <a href="{{ result.short_url }}" target="_blank" class="fs-5 fw-semibold">
+                    {{ result.short_url }}
+                </a>
+            </div>
+            <div class="mt-2 text-muted small">
+                Expires:
+                {% if result.expires_at %}
+                    {{ result.expires_at }}
+                {% else %}
+                    Never
+                {% endif %}
+            </div>
+            <a href="/stats/{{ result.short_code }}" class="btn btn-sm btn-outline-secondary mt-2">
+                View statistics
+            </a>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="/shorten" novalidate>
+        <div class="mb-3">
+            <label for="url" class="form-label fw-semibold">Long URL</label>
+            <input
+                type="url"
+                class="form-control"
+                id="url"
+                name="url"
+                placeholder="https://example.com/very/long/path"
+                value="{{ submitted_url ?? '' }}"
+                required
+            >
+        </div>
+        <div class="mb-3">
+            <label for="ttl" class="form-label fw-semibold">Link expires in</label>
+            <select class="form-select" id="ttl" name="ttl">
+                <option value="never">Never</option>
+                <option value="1h">1 hour</option>
+                <option value="24h">24 hours</option>
+                <option value="7d">7 days</option>
+                <option value="30d">30 days</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary px-4">Shorten</button>
+    </form>
+</div>
+{% endblock %}
