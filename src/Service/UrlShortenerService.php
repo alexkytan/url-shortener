@@ -19,6 +19,16 @@ class UrlShortenerService
 
     public function shorten(string $originalUrl, ?string $ttl): array
     {
+        $existing = $this->repository->findActiveByUrl($originalUrl);
+        if ($existing !== null) {
+            return [
+                'id'           => (int) $existing['id'],
+                'short_code'   => $existing['short_code'],
+                'original_url' => $existing['original_url'],
+                'expires_at'   => $existing['expires_at'],
+            ];
+        }
+
         $expiresAt = $this->resolveTtl($ttl);
         $shortCode = $this->generateUniqueCode();
 

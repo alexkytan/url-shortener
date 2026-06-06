@@ -24,6 +24,20 @@ class UrlRepository
         return (int) $this->pdo->lastInsertId();
     }
 
+    public function findActiveByUrl(string $originalUrl): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM urls
+              WHERE original_url = :url
+                AND (expires_at IS NULL OR expires_at > NOW())
+              LIMIT 1'
+        );
+        $stmt->execute(['url' => $originalUrl]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
     public function findByCode(string $shortCode): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM urls WHERE short_code = :code LIMIT 1');
