@@ -59,6 +59,19 @@ class UrlShortenerService
         return $row;
     }
 
+    public function getStats(string $shortCode): ?array
+    {
+        $row = $this->repository->findByCode($shortCode);
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'url'    => $row,
+            'clicks' => $this->repository->getClickHistory((int) $row['id']),
+        ];
+    }
+
     public function trackClick(int $urlId, string $ipAddress, string $userAgent): void
     {
         $this->repository->incrementClickCount($urlId, $ipAddress, $userAgent);

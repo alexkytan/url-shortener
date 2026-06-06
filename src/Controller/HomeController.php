@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\UrlGenerator;
 use App\Service\UrlShortenerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Validation;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Environment;
 
 class HomeController
@@ -16,6 +17,8 @@ class HomeController
     public function __construct(
         private readonly UrlShortenerService $shortener,
         private readonly Environment         $twig,
+        private readonly ValidatorInterface  $validator,
+        private readonly UrlGenerator        $urlGenerator,
     ) {}
 
     public function index(Request $request, array $params): Response
@@ -36,36 +39,26 @@ class HomeController
             );
         }
 
-        $result = $this->shortener->shorten($url, $ttl);
+        $result              = $this->shortener->shorten($url, $ttl);
+        $result['short_url'] = $this->urlGenerator->forCode($result['short_code']);
 
         return new Response($this->twig->render('home.html.twig', ['result' => $result]));
     }
 
     private function validate(string $url, string $ttl): array
     {
-        $validator = Validation::createValidator();
-        $errors    = [];
+        $errors = [];
 
-        $urlViolations = $validator->validate($url, [
+        foreach ($this->validator->validate($url, [
             new Assert\NotBlank(message: 'URL is required.'),
-            new Assert\Url(
-                protocols: ['http', 'https'],
-                message:   'Please enter a valid URL (must start with http:// or https://).',
-            ),
-        ]);
-
-        foreach ($urlViolations as $violation) {
+            new Assert\Url(protocols: ['http', 'https'], message: 'Please enter a valid URL (must start with http:// or https://).'),
+        ]) as $violation) {
             $errors[] = $violation->getMessage();
         }
 
-        $ttlViolations = $validator->validate($ttl, [
-            new Assert\Choice(
-                choices:  ['never', '1h', '24h', '7d', '30d'],
-                message:  'Invalid TTL value.',
-            ),
-        ]);
-
-        foreach ($ttlViolations as $violation) {
+        foreach ($this->validator->validate($ttl, [
+            new Assert\Choice(choices: ['never', '1h', '24h', '7d', '30d'], message: 'Invalid TTL value.'),
+        ]) as $violation) {
             $errors[] = $violation->getMessage();
         }
 
