@@ -14,12 +14,7 @@ use Twig\Environment;
 
 class HomeController extends AbstractController
 {
-    private const string TEMPLATE = 'home.html.twig';
-
-    protected function getTemplate(): string
-    {
-        return self::TEMPLATE;
-    }
+    protected const string TEMPLATE = 'home.html.twig';
     private const FIELD_URL    = 'url';
     private const FIELD_TTL    = 'ttl';
     private const TPL_ERRORS        = 'errors';

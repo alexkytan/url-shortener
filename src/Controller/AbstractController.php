@@ -6,5 +6,8 @@ namespace App\Controller;
 
 abstract class AbstractController implements ControllerInterface
 {
-    abstract protected function getTemplate(): string;
+    protected function getTemplate(): string
+    {
+        return static::TEMPLATE;
+    }
 }

@@ -12,12 +12,7 @@ use Twig\Environment;
 
 class StatsController extends AbstractController
 {
-    private const string TEMPLATE = 'stats.html.twig';
-
-    protected function getTemplate(): string
-    {
-        return self::TEMPLATE;
-    }
+    protected const string TEMPLATE = 'stats.html.twig';
     private const TPL_URL         = 'url';
     private const TPL_CLICKS      = 'clicks';
     private const TPL_SHORT_URL   = 'shortUrl';
