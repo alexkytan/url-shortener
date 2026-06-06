@@ -65,6 +65,11 @@ class UrlShortenerService
         return $row;
     }
 
+    public function trackClick(int $urlId, string $ipAddress, string $userAgent): void
+    {
+        $this->repository->incrementClickCount($urlId, $ipAddress, $userAgent);
+    }
+
     private function generateUniqueCode(): string
     {
         do {
