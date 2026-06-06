@@ -57,7 +57,7 @@ class UrlRepository
         return $this->fetchRow($stmt);
     }
 
-    public function incrementClickCount(int $urlId, string $ipAddress, string $userAgent): void
+    public function recordClick(int $urlId, string $ipAddress, string $userAgent): void
     {
         $this->pdo->beginTransaction();
         try {

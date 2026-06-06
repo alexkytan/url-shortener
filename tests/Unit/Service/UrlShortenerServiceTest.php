@@ -194,7 +194,7 @@ class UrlShortenerServiceTest extends TestCase
     public function testTrackClickDelegatesToRepository(): void
     {
         $this->repository->expects($this->once())
-            ->method('incrementClickCount')
+            ->method('recordClick')
             ->with(1, '127.0.0.1', 'Mozilla/5.0');
 
         $this->service->trackClick(1, '127.0.0.1', 'Mozilla/5.0');
