@@ -19,10 +19,17 @@
     {% if result is defined %}
         <div class="alert alert-success">
             <strong>Done!</strong> Your short link is ready:
-            <div class="mt-2">
-                <a href="{{ result.short_url }}" target="_blank" class="fs-5 fw-semibold">
-                    {{ result.short_url }}
-                </a>
+            <div class="input-group mt-2">
+                <a href="{{ result.short_url }}" target="_blank"
+                   class="form-control fs-6 fw-semibold text-decoration-none text-truncate"
+                   id="short-url-display">{{ result.short_url }}</a>
+                <button class="btn btn-outline-secondary"
+                        type="button"
+                        id="copy-btn"
+                        data-url="{{ result.short_url }}"
+                        title="Copy to clipboard">
+                    Copy
+                </button>
             </div>
             <div class="mt-2 text-muted small">
                 Expires:
@@ -36,6 +43,20 @@
                 View statistics
             </a>
         </div>
+
+        <script>
+            document.getElementById('copy-btn').addEventListener('click', function () {
+                var btn = this;
+                navigator.clipboard.writeText(btn.dataset.url).then(function () {
+                    btn.textContent = 'Copied!';
+                    btn.classList.replace('btn-outline-secondary', 'btn-success');
+                    setTimeout(function () {
+                        btn.textContent = 'Copy';
+                        btn.classList.replace('btn-success', 'btn-outline-secondary');
+                    }, 2000);
+                });
+            });
+        </script>
     {% endif %}
 
     <form method="POST" action="/shorten" novalidate>
