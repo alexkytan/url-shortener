@@ -12,9 +12,19 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Environment;
 
-class HomeController
+class HomeController extends AbstractController
 {
-    private const TEMPLATE = 'home.html.twig';
+    private const TEMPLATE     = 'home.html.twig';
+    private const FIELD_URL    = 'url';
+    private const FIELD_TTL    = 'ttl';
+    private const TPL_ERRORS        = 'errors';
+    private const TPL_SUBMITTED_URL = 'submitted_url';
+    private const TPL_RESULT        = 'result';
+    private const TPL_SHORT_URL     = 'short_url';
+    private const ALLOWED_URL_PROTOCOLS  = ['http', 'https'];
+    private const MSG_URL_REQUIRED  = 'URL is required.';
+    private const MSG_URL_INVALID   = 'Please enter a valid URL (must start with http:// or https://).';
+    private const MSG_TTL_INVALID   = 'Invalid TTL value.';
 
     public function __construct(
         private readonly UrlShortenerService $shortener,
@@ -30,21 +40,24 @@ class HomeController
 
     public function shorten(Request $request, array $params): Response
     {
-        $url = trim((string) $request->request->get('url', ''));
-        $ttl = (string) $request->request->get('ttl', UrlShortenerService::DEFAULT_TTL);
+        $url = trim((string) $request->request->get(self::FIELD_URL, ''));
+        $ttl = (string) $request->request->get(self::FIELD_TTL, UrlShortenerService::DEFAULT_TTL);
 
         $errors = $this->validate($url, $ttl);
         if ($errors !== []) {
             return new Response(
-                $this->twig->render(self::TEMPLATE, ['errors' => $errors, 'submitted_url' => $url]),
+                $this->twig->render(self::TEMPLATE, [
+                    self::TPL_ERRORS        => $errors,
+                    self::TPL_SUBMITTED_URL => $url,
+                ]),
                 Response::HTTP_UNPROCESSABLE_ENTITY,
             );
         }
 
-        $result              = $this->shortener->shorten($url, $ttl);
-        $result['short_url'] = $this->urlGenerator->forCode($result['short_code']);
+        $result                      = $this->shortener->shorten($url, $ttl);
+        $result[self::TPL_SHORT_URL] = $this->urlGenerator->forCode($result['short_code']);
 
-        return new Response($this->twig->render(self::TEMPLATE, ['result' => $result]));
+        return new Response($this->twig->render(self::TEMPLATE, [self::TPL_RESULT => $result]));
     }
 
     private function validate(string $url, string $ttl): array
@@ -52,14 +65,14 @@ class HomeController
         $errors = [];
 
         foreach ($this->validator->validate($url, [
-            new Assert\NotBlank(message: 'URL is required.'),
-            new Assert\Url(protocols: ['http', 'https'], message: 'Please enter a valid URL (must start with http:// or https://).'),
+            new Assert\NotBlank(message: self::MSG_URL_REQUIRED),
+            new Assert\Url(protocols: self::ALLOWED_URL_PROTOCOLS, message: self::MSG_URL_INVALID),
         ]) as $violation) {
             $errors[] = $violation->getMessage();
         }
 
         foreach ($this->validator->validate($ttl, [
-            new Assert\Choice(choices: UrlShortenerService::ALLOWED_TTLS, message: 'Invalid TTL value.'),
+            new Assert\Choice(choices: UrlShortenerService::ALLOWED_TTLS, message: self::MSG_TTL_INVALID),
         ]) as $violation) {
             $errors[] = $violation->getMessage();
         }

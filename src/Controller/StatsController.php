@@ -10,9 +10,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
-class StatsController
+class StatsController extends AbstractController
 {
-    private const TEMPLATE = 'stats.html.twig';
+    private const TEMPLATE        = 'stats.html.twig';
+    private const TPL_URL         = 'url';
+    private const TPL_CLICKS      = 'clicks';
+    private const TPL_SHORT_URL   = 'shortUrl';
+    private const MSG_NOT_FOUND   = 'Link not found.';
 
     public function __construct(
         private readonly UrlShortenerService $shortener,
@@ -22,16 +26,16 @@ class StatsController
 
     public function show(Request $request, array $params): Response
     {
-        $stats = $this->shortener->getStats($params['code']);
+        $stats = $this->shortener->getStats($params[self::ROUTE_PARAM_CODE]);
 
         if ($stats === null) {
-            return new Response('Link not found.', Response::HTTP_NOT_FOUND);
+            return new Response(self::MSG_NOT_FOUND, Response::HTTP_NOT_FOUND);
         }
 
         return new Response($this->twig->render(self::TEMPLATE, [
-            'url'      => $stats['url'],
-            'clicks'   => $stats['clicks'],
-            'shortUrl' => $this->urlGenerator->forCode($params['code']),
+            self::TPL_URL       => $stats['url'],
+            self::TPL_CLICKS    => $stats['clicks'],
+            self::TPL_SHORT_URL => $this->urlGenerator->forCode($params[self::ROUTE_PARAM_CODE]),
         ]));
     }
 }
