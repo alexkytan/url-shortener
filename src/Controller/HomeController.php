@@ -7,6 +7,8 @@ namespace App\Controller;
 use App\Service\UrlShortenerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Validation;
 use Twig\Environment;
 
 class HomeController
@@ -41,18 +43,30 @@ class HomeController
 
     private function validate(string $url, string $ttl): array
     {
-        $errors = [];
+        $validator = Validation::createValidator();
+        $errors    = [];
 
-        if ($url === '') {
-            $errors[] = 'URL is required.';
-        } elseif (!filter_var($url, FILTER_VALIDATE_URL)) {
-            $errors[] = 'Please enter a valid URL (must start with http:// or https://).';
-        } elseif (!in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
-            $errors[] = 'Only http and https URLs are allowed.';
+        $urlViolations = $validator->validate($url, [
+            new Assert\NotBlank(message: 'URL is required.'),
+            new Assert\Url(
+                protocols: ['http', 'https'],
+                message:   'Please enter a valid URL (must start with http:// or https://).',
+            ),
+        ]);
+
+        foreach ($urlViolations as $violation) {
+            $errors[] = $violation->getMessage();
         }
 
-        if (!in_array($ttl, ['never', '1h', '24h', '7d', '30d'], true)) {
-            $errors[] = 'Invalid TTL value.';
+        $ttlViolations = $validator->validate($ttl, [
+            new Assert\Choice(
+                choices:  ['never', '1h', '24h', '7d', '30d'],
+                message:  'Invalid TTL value.',
+            ),
+        ]);
+
+        foreach ($ttlViolations as $violation) {
+            $errors[] = $violation->getMessage();
         }
 
         return $errors;
