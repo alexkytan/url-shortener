@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Repository\UrlRepository;
+use App\Service\CodeGenerator\CodeGeneratorInterface;
 use DateInterval;
 use DateTimeImmutable;
 
 class UrlShortenerService
 {
-    private const CODE_LENGTH = 7;
-
     public function __construct(
-        private readonly UrlRepository $repository,
-        private readonly CacheService  $cache,
+        private readonly UrlRepository          $repository,
+        private readonly CacheService           $cache,
+        private readonly CodeGeneratorInterface $codeGenerator,
     ) {}
 
     public function shorten(string $originalUrl, ?string $ttl): array
@@ -90,15 +90,10 @@ class UrlShortenerService
     private function generateUniqueCode(): string
     {
         do {
-            $code = $this->randomCode();
+            $code = $this->codeGenerator->generate();
         } while ($this->repository->findByCode($code) !== null);
 
         return $code;
-    }
-
-    private function randomCode(): string
-    {
-        return substr(str_replace(['+', '/', '='], '', base64_encode(random_bytes(9))), 0, self::CODE_LENGTH);
     }
 
     private function resolveTtl(?string $ttl): ?DateTimeImmutable

@@ -9,6 +9,8 @@ use App\Controller\RedirectController;
 use App\Controller\StatsController;
 use App\Repository\UrlRepository;
 use App\Service\CacheService;
+use App\Service\CodeGenerator\CodeGeneratorInterface;
+use App\Service\CodeGenerator\RandomBase64CodeGenerator;
 use App\Service\UrlGenerator;
 use App\Service\UrlShortenerService;
 use PDO;
@@ -39,11 +41,13 @@ class Container implements ContainerInterface
             Environment::class         => $this->buildTwig(),
             ValidatorInterface::class  => Validation::createValidator(),
             UrlGenerator::class        => new UrlGenerator($_ENV['APP_BASE_URL']),
+            CodeGeneratorInterface::class => new RandomBase64CodeGenerator(),
             UrlRepository::class       => new UrlRepository($this->make(PDO::class)),
             CacheService::class        => new CacheService($this->make(Redis::class)),
             UrlShortenerService::class => new UrlShortenerService(
                 $this->make(UrlRepository::class),
                 $this->make(CacheService::class),
+                $this->make(CodeGeneratorInterface::class),
             ),
             HomeController::class      => new HomeController(
                 $this->make(UrlShortenerService::class),
