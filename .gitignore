@@ -4,3 +4,5 @@
 *.DS_Store
 .php-cs-fixer.cache
 /coverage/
+.phpunit.result.cache
+.claude/settings.local.json
