@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use PDO;
+
+class UrlRepository
+{
+    public function __construct(private readonly PDO $pdo) {}
+
+    public function save(string $shortCode, string $originalUrl, ?\DateTimeImmutable $expiresAt): int
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO urls (short_code, original_url, expires_at) VALUES (:code, :url, :expires_at)'
+        );
+        $stmt->execute([
+            'code'       => $shortCode,
+            'url'        => $originalUrl,
+            'expires_at' => $expiresAt?->format('Y-m-d H:i:s'),
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function findByCode(string $shortCode): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM urls WHERE short_code = :code LIMIT 1');
+        $stmt->execute(['code' => $shortCode]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
+    public function incrementClickCount(int $urlId, string $ipAddress, string $userAgent): void
+    {
+        $this->pdo->prepare('UPDATE urls SET click_count = click_count + 1 WHERE id = :id')
+            ->execute(['id' => $urlId]);
+
+        $this->pdo->prepare(
+            'INSERT INTO url_clicks (url_id, ip_address, user_agent) VALUES (:url_id, :ip, :ua)'
+        )->execute([
+            'url_id' => $urlId,
+            'ip'     => $ipAddress,
+            'ua'     => mb_substr($userAgent, 0, 512),
+        ]);
+    }
+
+    public function getClickHistory(int $urlId, int $limit = 20): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT clicked_at, ip_address, user_agent
+               FROM url_clicks
+              WHERE url_id = :url_id
+              ORDER BY clicked_at DESC
+              LIMIT :limit'
+        );
+        $stmt->bindValue('url_id', $urlId, PDO::PARAM_INT);
+        $stmt->bindValue('limit',  $limit,  PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+}
