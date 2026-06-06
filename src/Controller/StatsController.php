@@ -12,6 +12,8 @@ use Twig\Environment;
 
 class StatsController
 {
+    private const TEMPLATE = 'stats.html.twig';
+
     public function __construct(
         private readonly UrlShortenerService $shortener,
         private readonly Environment         $twig,
@@ -26,7 +28,7 @@ class StatsController
             return new Response('Link not found.', Response::HTTP_NOT_FOUND);
         }
 
-        return new Response($this->twig->render('stats.html.twig', [
+        return new Response($this->twig->render(self::TEMPLATE, [
             'url'      => $stats['url'],
             'clicks'   => $stats['clicks'],
             'shortUrl' => $this->urlGenerator->forCode($params['code']),

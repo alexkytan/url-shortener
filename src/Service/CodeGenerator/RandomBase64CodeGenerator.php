@@ -6,10 +6,11 @@ namespace App\Service\CodeGenerator;
 
 class RandomBase64CodeGenerator implements CodeGeneratorInterface
 {
-    private const CODE_LENGTH = 7;
+    private const CODE_LENGTH        = 7;
+    private const RANDOM_BYTES_LENGTH = 9;
 
     public function generate(): string
     {
-        return substr(str_replace(['+', '/', '='], '', base64_encode(random_bytes(9))), 0, self::CODE_LENGTH);
+        return substr(str_replace(['+', '/', '='], '', base64_encode(random_bytes(self::RANDOM_BYTES_LENGTH))), 0, self::CODE_LENGTH);
     }
 }

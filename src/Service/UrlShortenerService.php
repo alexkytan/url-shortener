@@ -11,6 +11,12 @@ use DateTimeImmutable;
 
 class UrlShortenerService
 {
+    public const  TTL_NEVER          = 'never';
+    public const  DEFAULT_TTL        = self::TTL_NEVER;
+    public const  ALLOWED_TTLS       = [self::TTL_NEVER, '1h', '24h', '7d', '30d'];
+    private const SECONDS_PER_DAY    = 86400;
+    private const DEFAULT_CACHE_TTL  = 3600;
+
     public function __construct(
         private readonly UrlRepository          $repository,
         private readonly CacheService           $cache,
@@ -35,7 +41,7 @@ class UrlShortenerService
         $id = $this->repository->save($shortCode, $originalUrl, $expiresAt);
 
         $cacheTtl = $expiresAt !== null
-            ? max(1, (int) (new DateTimeImmutable())->diff($expiresAt)->days * 86400)
+            ? max(1, (int) (new DateTimeImmutable())->diff($expiresAt)->days * self::SECONDS_PER_DAY)
             : 0;
 
         $this->cache->set($shortCode, ['id' => $id, 'original_url' => $originalUrl], $cacheTtl);
@@ -64,7 +70,7 @@ class UrlShortenerService
             return null;
         }
 
-        $this->cache->set($shortCode, ['id' => (int) $row['id'], 'original_url' => $row['original_url']], 3600);
+        $this->cache->set($shortCode, ['id' => (int) $row['id'], 'original_url' => $row['original_url']], self::DEFAULT_CACHE_TTL);
 
         return $row;
     }
@@ -98,7 +104,7 @@ class UrlShortenerService
 
     private function resolveTtl(?string $ttl): ?DateTimeImmutable
     {
-        if ($ttl === null || $ttl === '' || $ttl === 'never') {
+        if ($ttl === null || $ttl === '' || $ttl === self::TTL_NEVER) {
             return null;
         }
 

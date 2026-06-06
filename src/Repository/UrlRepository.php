@@ -8,6 +8,9 @@ use PDO;
 
 class UrlRepository
 {
+    private const MAX_USER_AGENT_LENGTH      = 512;
+    public const  DEFAULT_CLICK_HISTORY_LIMIT = 20;
+
     public function __construct(private readonly PDO $pdo) {}
 
     public function save(string $shortCode, string $originalUrl, ?\DateTimeImmutable $expiresAt): int
@@ -59,7 +62,7 @@ class UrlRepository
             )->execute([
                 'url_id' => $urlId,
                 'ip'     => $ipAddress,
-                'ua'     => mb_substr($userAgent, 0, 512),
+                'ua'     => mb_substr($userAgent, 0, self::MAX_USER_AGENT_LENGTH),
             ]);
 
             $this->pdo->commit();
@@ -69,7 +72,7 @@ class UrlRepository
         }
     }
 
-    public function getClickHistory(int $urlId, int $limit = 20): array
+    public function getClickHistory(int $urlId, int $limit = self::DEFAULT_CLICK_HISTORY_LIMIT): array
     {
         $stmt = $this->pdo->prepare(
             'SELECT clicked_at, ip_address, user_agent

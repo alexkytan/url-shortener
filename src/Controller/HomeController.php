@@ -14,6 +14,8 @@ use Twig\Environment;
 
 class HomeController
 {
+    private const TEMPLATE = 'home.html.twig';
+
     public function __construct(
         private readonly UrlShortenerService $shortener,
         private readonly Environment         $twig,
@@ -23,18 +25,18 @@ class HomeController
 
     public function index(Request $request, array $params): Response
     {
-        return new Response($this->twig->render('home.html.twig'));
+        return new Response($this->twig->render(self::TEMPLATE));
     }
 
     public function shorten(Request $request, array $params): Response
     {
         $url = trim((string) $request->request->get('url', ''));
-        $ttl = (string) $request->request->get('ttl', 'never');
+        $ttl = (string) $request->request->get('ttl', UrlShortenerService::DEFAULT_TTL);
 
         $errors = $this->validate($url, $ttl);
         if ($errors !== []) {
             return new Response(
-                $this->twig->render('home.html.twig', ['errors' => $errors, 'submitted_url' => $url]),
+                $this->twig->render(self::TEMPLATE, ['errors' => $errors, 'submitted_url' => $url]),
                 Response::HTTP_UNPROCESSABLE_ENTITY,
             );
         }
@@ -42,7 +44,7 @@ class HomeController
         $result              = $this->shortener->shorten($url, $ttl);
         $result['short_url'] = $this->urlGenerator->forCode($result['short_code']);
 
-        return new Response($this->twig->render('home.html.twig', ['result' => $result]));
+        return new Response($this->twig->render(self::TEMPLATE, ['result' => $result]));
     }
 
     private function validate(string $url, string $ttl): array
@@ -57,7 +59,7 @@ class HomeController
         }
 
         foreach ($this->validator->validate($ttl, [
-            new Assert\Choice(choices: ['never', '1h', '24h', '7d', '30d'], message: 'Invalid TTL value.'),
+            new Assert\Choice(choices: UrlShortenerService::ALLOWED_TTLS, message: 'Invalid TTL value.'),
         ]) as $violation) {
             $errors[] = $violation->getMessage();
         }
